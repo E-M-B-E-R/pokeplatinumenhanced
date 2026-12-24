@@ -3682,6 +3682,18 @@ u16 Pokemon_GetEvolutionTargetSpecies(Party *party, Pokemon *mon, u8 evoClass, u
                 }
                 break;
 
+            case EVO_TRADE:
+                targetSpecies = speciesEvolutions[i].targetSpecies;
+                *evoTypeResult = EVO_TRADE;
+                break;
+
+            case EVO_TRADE_WITH_HELD_ITEM:
+                if (speciesEvolutions[i].param == monHeldItem) {
+                    targetSpecies = speciesEvolutions[i].targetSpecies;
+                    *evoTypeResult = EVO_TRADE_WITH_HELD_ITEM;
+                }
+                break;
+
             case EVO_LEVEL_MALE:
                 if (Pokemon_GetValue(mon, MON_DATA_GENDER, NULL) == GENDER_MALE && speciesEvolutions[i].param <= monLevel) {
                     targetSpecies = speciesEvolutions[i].targetSpecies;

@@ -68,6 +68,17 @@ OreburghGym_AlreadyHaveCoalBadge:
     Message OreburghGym_Text_RoarkGymBeaten
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, OreburghGym_AlreadyHaveCoalBadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_ROARK
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, OreburghGym_LostBattle
+    ReleaseAll
+    End
+
+OreburghGym_AlreadyHaveCoalBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 

@@ -74,6 +74,17 @@ CanalaveGym_ByronAfterBadge:
     Message CanalaveGym_Text_ByronAfterBadge
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, CanalaveGym_ByronAfterBadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_BYRON
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, CanalaveGym_Lostbattle
+    ReleaseAll
+    End
+
+CanalaveGym_ByronAfterBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 

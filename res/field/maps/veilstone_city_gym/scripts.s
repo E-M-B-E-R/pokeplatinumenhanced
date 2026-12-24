@@ -72,6 +72,17 @@ VeilstoneGym_MayleneAfterBadge:
     Message VeilstoneGym_Text_MayleneAfterBadge
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, VeilstoneGym_MayleneAfterBadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_MAYLENE
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, VeilstoneGym_LostBattle
+    ReleaseAll
+    End
+
+VeilstoneGym_MayleneAfterBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 

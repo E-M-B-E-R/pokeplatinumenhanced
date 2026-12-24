@@ -90,6 +90,7 @@
     ScriptEntry CommonScript_SetLookerBGM
     ScriptEntry CommonScript_FadeToDefaultMusic_4
     ScriptEntry CommonScript_GriseousOrbCouldNotBeRemoved
+    ScriptEntry CommonScript_GymRematchPrompt
     ScriptEntryEnd
 
 CommonScript_Dummy2010:
@@ -1700,6 +1701,12 @@ CommonScript_GriseousOrbCouldNotBeRemoved:
     WaitButton
     CloseMessage
     ReleaseAll
+    ReturnCommonScript
+    End
+
+CommonScript_GymRematchPrompt:
+    Message CommonStrings_Text_GymRematchPrompt
+    ShowYesNoMenu VAR_RESULT
     ReturnCommonScript
     End
 

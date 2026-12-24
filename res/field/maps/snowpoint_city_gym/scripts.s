@@ -70,6 +70,17 @@ SnowpointGym_CandiceAfterBadge:
     Message SnowpointGym_Text_CandiceAfterBadge
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, SnowpointGym_CandiceAfterBadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_CANDICE
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, SnowpointGym_LostBattle
+    ReleaseAll
+    End
+
+SnowpointGym_CandiceAfterBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 
