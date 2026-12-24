@@ -1048,44 +1048,7 @@ static void CreateWildMonShinyWithGenderOrNature(const u16 species, const u8 lev
 
 static void CreateWildMon(u16 species, u8 level, const int partyDest, const WildEncounters_FieldParams *encounterFieldParams, Pokemon *firstPartyMon, FieldBattleDTO *battleParams)
 {
-    Pokemon *newEncounter = Pokemon_New(HEAP_ID_FIELD2);
-    Pokemon_Init(newEncounter);
-    BOOL hasRandomGender = TRUE;
-
-    u32 speciesGenderRatio = SpeciesData_GetSpeciesValue(species, SPECIES_DATA_GENDER_RATIO);
-
-    switch (speciesGenderRatio) {
-    case GENDER_RATIO_MALE_ONLY:
-    case GENDER_RATIO_FEMALE_ONLY:
-    case GENDER_RATIO_NO_GENDER:
-        hasRandomGender = FALSE;
-    }
-
-    // 2/3 chance for Cute Charm to force the encounter to be the opposite gender of the lead, if possible.
-    if (hasRandomGender && !encounterFieldParams->isFirstMonEgg && encounterFieldParams->firstMonAbility == ABILITY_CUTE_CHARM && LCRNG_RandMod(3) > 0) {
-        u8 gender = Pokemon_GetValue(firstPartyMon, MON_DATA_GENDER, NULL);
-
-        if (gender == GENDER_FEMALE) {
-            gender = GENDER_MALE;
-        } else if (gender == GENDER_MALE) {
-            gender = GENDER_FEMALE;
-        } else {
-            GF_ASSERT(FALSE);
-        }
-
-        sub_02074088(newEncounter, species, level, 32, gender, GetNatureForWildMon(firstPartyMon, encounterFieldParams), 0);
-        Pokemon_SetValue(newEncounter, MON_DATA_OT_ID, &encounterFieldParams->trainerID);
-
-        GF_ASSERT(AddWildMonToParty(partyDest, encounterFieldParams, newEncounter, battleParams));
-        Heap_Free(newEncounter);
-        return;
-    }
-
-    sub_02074044(newEncounter, species, ScaleWildLevel(level, encounterFieldParams->playerLevel), 32, GetNatureForWildMon(firstPartyMon, encounterFieldParams));
-    Pokemon_SetValue(newEncounter, MON_DATA_OT_ID, &encounterFieldParams->trainerID);
-
-    GF_ASSERT(AddWildMonToParty(partyDest, encounterFieldParams, newEncounter, battleParams));
-    Heap_Free(newEncounter);
+    CreateWildMonShinyWithGenderOrNature(species, level, partyDest, encounterFieldParams->trainerID, encounterFieldParams, firstPartyMon, battleParams);
 }
 
 static BOOL TryGenerateWildMon(Pokemon *firstPartyMon, const int fishingRodType, const WildEncounters_FieldParams *encounterFieldParams, const EncounterSlot *encounterTable, const u8 encounterType, const int partyDest, FieldBattleDTO *battleParams)
