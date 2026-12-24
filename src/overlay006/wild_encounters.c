@@ -113,7 +113,7 @@ static u8 TryFindHigherLevelSlot(const EncounterSlot *encounterTable, const Wild
 static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPartyMon, WildEncounters *encounterData, WildEncounters_FieldParams *param3);
 static void ModifyEncounterRateWithHeldItem(Pokemon *param0, u8 *param1);
 static void ModifyEncounterRateWithFlute(FieldSystem *fieldSystem, u8 *param1);
-static u8 ScaleWildLevel(u8 baseLevel, u8 playerLevel);
+static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encounterFieldParams);
 
 static const u8 UnownMostForms[] = {
     UNOWN_FORM_A,
@@ -1040,7 +1040,7 @@ static void CreateWildMonShinyWithGenderOrNature(const u16 species, const u8 lev
         } while (TRUE);
     }
 
-    Pokemon_InitWith(newEncounter, species, ScaleWildLevel(level, encounterFieldParams->playerLevel), INIT_IVS_RANDOM, TRUE, newEncounterPersonality, OTID_SET, encounterFieldParams->trainerID);
+    Pokemon_InitWith(newEncounter, species, ScaleWildLevel(level, encounterFieldParams), INIT_IVS_RANDOM, TRUE, newEncounterPersonality, OTID_SET, encounterFieldParams->trainerID);
 
     GF_ASSERT(AddWildMonToParty(partySlot, encounterFieldParams, newEncounter, battleParams));
     Heap_Free(newEncounter);
@@ -1513,15 +1513,20 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
     encounterFieldParams->trainerID = TrainerInfo_ID(SaveData_GetTrainerInfo(fieldSystem->saveData));
 }
 
-static u8 ScaleWildLevel(u8 baseLevel, u8 playerLevel)
+static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encounterFieldParams)
 {
-    if (playerLevel > baseLevel) {
-        baseLevel += (playerLevel - baseLevel) / 2;
+    if (encounterFieldParams->isFirstMonEgg || encounterFieldParams->playerLevel == 0) {
+        return baseLevel;
     }
 
-    if (baseLevel > 100) {
-        return 100;
+    int level = encounterFieldParams->playerLevel - 2 + LCRNG_RandMod(6);
+
+    if (encounterFieldParams->firstMonAbility == ABILITY_HUSTLE
+        || encounterFieldParams->firstMonAbility == ABILITY_VITAL_SPIRIT
+        || encounterFieldParams->firstMonAbility == ABILITY_PRESSURE) {
+        int secondRoll = encounterFieldParams->playerLevel - 2 + LCRNG_RandMod(6);
+        level = MATH_MAX(level, secondRoll);
     }
 
-    return baseLevel;
+    return MATH_MIN(MATH_MAX(level, 2), 100);
 }

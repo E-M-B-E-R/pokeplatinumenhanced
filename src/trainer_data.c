@@ -3,6 +3,7 @@
 #include "constants/battle.h"
 #include "constants/pokemon.h"
 #include "generated/trainer_message_types.h"
+#include "generated/trainers.h"
 
 #include "struct_defs/trainer.h"
 
@@ -20,14 +21,16 @@
 #include "savedata_misc.h"
 #include "string_gf.h"
 
-static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID heapID, u8 playerLevel);
-static u8 ScaleTrainerLevel(u8 baseLevel, u8 playerLevel);
+static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID heapID, u8 partyReferenceLevel);
+static u8 CalcPartyReferenceLevel(Party *party);
+static int CalcTrainerLevelDelta(const FieldBattleDTO *dto, int battler, const void *trparty, u8 partyReferenceLevel);
+static int GetTrainerClassLevelBonus(int trainerClass);
 
 void Trainer_Encounter(FieldBattleDTO *dto, const SaveData *saveData, enum HeapID heapID)
 {
     Trainer trdata;
     Party *playerParty = SaveData_GetParty((SaveData *)saveData);
-    u8 playerLevel = Pokemon_GetValue(Party_GetPokemonBySlotIndex(playerParty, 0), MON_DATA_LEVEL, NULL);
+    u8 partyReferenceLevel = CalcPartyReferenceLevel(playerParty);
     MessageLoader *msgLoader = MessageLoader_Init(MSG_LOADER_LOAD_ON_DEMAND, NARC_INDEX_MSGDATA__PL_MSG, TEXT_BANK_NPC_TRAINER_NAMES, heapID);
     const charcode_t *rivalName = MiscSaveBlock_RivalName(SaveData_MiscSaveBlockConst(saveData));
 
@@ -47,7 +50,7 @@ void Trainer_Encounter(FieldBattleDTO *dto, const SaveData *saveData, enum HeapI
             String_Free(trainerName);
         }
 
-        TrainerData_BuildParty(dto, i, heapID, playerLevel);
+        TrainerData_BuildParty(dto, i, heapID, partyReferenceLevel);
     }
 
     dto->battleType |= trdata.header.battleType;
@@ -176,13 +179,14 @@ u8 TrainerClass_Gender(int trclass)
  * @param battler       Which battler's party is to be loaded.
  * @param heapID        Heap on which to perform any allocations.
  */
-static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID heapID, u8 playerLevel)
+static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID heapID, u8 partyReferenceLevel)
 {
     // must make declarations C89-style to match
     void *buf;
     int i, j;
     u32 genderMod, rnd, oldSeed;
     u8 ivs;
+    int levelDelta;
     Pokemon *mon;
 
     oldSeed = LCRNG_GetSeed();
@@ -193,6 +197,7 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
     mon = Pokemon_New(heapID);
 
     Trainer_LoadParty(dto->trainerIDs[battler], buf);
+    levelDelta = CalcTrainerLevelDelta(dto, battler, buf, partyReferenceLevel);
 
     // determine which magic gender-specific modifier to use for the RNG function
     genderMod = TrainerClass_Gender(dto->trainer[battler].header.trainerType) == GENDER_FEMALE
@@ -205,7 +210,7 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
-            u8 level = ScaleTrainerLevel(trmon[i].level, playerLevel);
+            u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
             LCRNG_SetSeed(rnd);
@@ -231,7 +236,7 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
-            u8 level = ScaleTrainerLevel(trmon[i].level, playerLevel);
+            u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
             LCRNG_SetSeed(rnd);
@@ -262,7 +267,7 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
-            u8 level = ScaleTrainerLevel(trmon[i].level, playerLevel);
+            u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
             LCRNG_SetSeed(rnd);
@@ -289,7 +294,7 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
-            u8 level = ScaleTrainerLevel(trmon[i].level, playerLevel);
+            u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
             LCRNG_SetSeed(rnd);
@@ -322,15 +327,108 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
     LCRNG_SetSeed(oldSeed);
 }
 
-static u8 ScaleTrainerLevel(u8 baseLevel, u8 playerLevel)
+// Returns 0 if the party has no non-egg Pokemon, which disables scaling.
+static u8 CalcPartyReferenceLevel(Party *party)
 {
-    if (playerLevel > baseLevel) {
-        baseLevel += (playerLevel - baseLevel) / 2;
+    int top[3] = { 0, 0, 0 };
+    int count = 0;
+    int sum = 0;
+
+    for (int i = 0; i < Party_GetCurrentCount(party); i++) {
+        Pokemon *mon = Party_GetPokemonBySlotIndex(party, i);
+
+        if (Pokemon_GetValue(mon, MON_DATA_IS_EGG, NULL)) {
+            continue;
+        }
+
+        int level = Pokemon_GetValue(mon, MON_DATA_LEVEL, NULL);
+
+        if (level > top[0]) {
+            top[2] = top[1];
+            top[1] = top[0];
+            top[0] = level;
+        } else if (level > top[1]) {
+            top[2] = top[1];
+            top[1] = level;
+        } else if (level > top[2]) {
+            top[2] = level;
+        }
     }
 
-    if (baseLevel > 100) {
-        return 100;
+    for (int i = 0; i < 3; i++) {
+        if (top[i] > 0) {
+            sum += top[i];
+            count++;
+        }
     }
 
-    return baseLevel;
+    if (count == 0) {
+        return 0;
+    }
+
+    int average = sum / count;
+    return (60 * top[0] + 40 * average + 50) / 100;
+}
+
+static int GetTrainerClassLevelBonus(int trainerClass)
+{
+    switch (trainerClass) {
+    case TRAINER_CLASS_LEADER_ROARK:
+    case TRAINER_CLASS_LEADER_GARDENIA:
+    case TRAINER_CLASS_LEADER_MAYLENE:
+    case TRAINER_CLASS_LEADER_WAKE:
+    case TRAINER_CLASS_LEADER_FANTINA:
+    case TRAINER_CLASS_LEADER_BYRON:
+    case TRAINER_CLASS_LEADER_CANDICE:
+    case TRAINER_CLASS_LEADER_VOLKNER:
+        return 2;
+    case TRAINER_CLASS_ELITE_FOUR_AARON:
+    case TRAINER_CLASS_ELITE_FOUR_BERTHA:
+    case TRAINER_CLASS_ELITE_FOUR_FLINT:
+    case TRAINER_CLASS_ELITE_FOUR_LUCIAN:
+        return 3;
+    case TRAINER_CLASS_CHAMPION_CYNTHIA:
+        return 5;
+    default:
+        return 0;
+    }
+}
+
+static int CalcTrainerLevelDelta(const FieldBattleDTO *dto, int battler, const void *trparty, u8 partyReferenceLevel)
+{
+    int trainerID = dto->trainerIDs[battler];
+    int highest = 0;
+
+    if (partyReferenceLevel == 0
+        || trainerID == TRAINER_RIVAL_ROUTE_203_PIPLUP
+        || trainerID == TRAINER_RIVAL_ROUTE_203_TURTWIG
+        || trainerID == TRAINER_RIVAL_ROUTE_203_CHIMCHAR) {
+        return 0;
+    }
+
+    for (int i = 0; i < dto->trainer[battler].header.partySize; i++) {
+        int level;
+
+        switch (dto->trainer[battler].header.monDataType) {
+        case TRDATATYPE_BASE:
+            level = ((const TrainerMonBase *)trparty)[i].level;
+            break;
+        case TRDATATYPE_WITH_MOVES:
+            level = ((const TrainerMonWithMoves *)trparty)[i].level;
+            break;
+        case TRDATATYPE_WITH_ITEM:
+            level = ((const TrainerMonWithItem *)trparty)[i].level;
+            break;
+        default:
+            level = ((const TrainerMonWithMovesAndItem *)trparty)[i].level;
+            break;
+        }
+
+        if (level > highest) {
+            highest = level;
+        }
+    }
+
+    int target = partyReferenceLevel + GetTrainerClassLevelBonus(dto->trainer[battler].header.trainerType);
+    return MATH_MAX(target - highest, 0);
 }
