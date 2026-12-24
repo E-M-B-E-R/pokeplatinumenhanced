@@ -3688,6 +3688,8 @@ static u32 BattleScript_CalcPrizeMoney(BattleSystem *battleSys, BattleContext *b
         prize = lastLevel * 4 * battleCtx->prizeMoneyMul * sTrainerClassPrizeMul[trainer.header.trainerType];
     }
 
+    prize *= 2;
+
     Heap_Free(rawParty);
     return prize;
 }
