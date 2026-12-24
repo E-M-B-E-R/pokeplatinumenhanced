@@ -1037,7 +1037,7 @@ static void PlayerAvatar_SetMovement_NormalOverworld(PlayerAvatar *playerAvatar,
 
             MapObject_Turn(mapObj, dir);
         } else {
-            movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
+            movementAction = MOVEMENT_ACTION_WALK_FAST_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
             if (PlayerAvatar_IsRunButtonHeld(playerAvatar, keyPress) == FALSE) {
@@ -1113,7 +1113,7 @@ static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar,
             Sound_PlayEffect(SEQ_SE_DP_WALL_HIT_sseq);
             MapObject_Turn(mapObject, dir);
         } else {
-            movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
+            movementAction = MOVEMENT_ACTION_WALK_FAST_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
             if (PlayerAvatar_IsRunButtonHeld(playerAvatar, keyPress) == FALSE) {
