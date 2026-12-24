@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "constants/battle.h"
+#include "constants/fieldmap.h"
 #include "constants/forms.h"
 #include "constants/heap.h"
 #include "constants/overworld_weather.h"
@@ -994,7 +995,7 @@ static void CreateWildMonShinyWithGenderOrNature(u16 species, const u8 level, co
     Pokemon *newEncounter = Pokemon_New(HEAP_ID_FIELD2);
     Pokemon_Init(newEncounter);
 
-    if (sRandomizeWildMon && !Randomizer_IsLegendary(species)) {
+    if (sRandomizeWildMon && !Randomizer_IsLegendary(species) && !(species == SPECIES_SHINX && sWildMapID == MAP_HEADER_ROUTE_202)) {
         species = Randomizer_RandomWildSpecies(species, sWildMapID);
     }
 
