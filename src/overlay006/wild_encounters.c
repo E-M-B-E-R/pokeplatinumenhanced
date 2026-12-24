@@ -71,6 +71,7 @@ typedef struct EncounterSlot {
 
 typedef struct WildEncounters_FieldParams {
     u32 trainerID;
+    u8 playerLevel;
     BOOL repelActive;
     BOOL ignoreAbilityBlock; // skips the check for Intimidate/Keen Eye blocking low level encounters
     u8 firstBattlerLevel;
@@ -112,6 +113,7 @@ static u8 TryFindHigherLevelSlot(const EncounterSlot *encounterTable, const Wild
 static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPartyMon, WildEncounters *encounterData, WildEncounters_FieldParams *param3);
 static void ModifyEncounterRateWithHeldItem(Pokemon *param0, u8 *param1);
 static void ModifyEncounterRateWithFlute(FieldSystem *fieldSystem, u8 *param1);
+static u8 ScaleWildLevel(u8 baseLevel, u8 playerLevel);
 
 static const u8 UnownMostForms[] = {
     UNOWN_FORM_A,
@@ -1038,7 +1040,7 @@ static void CreateWildMonShinyWithGenderOrNature(const u16 species, const u8 lev
         } while (TRUE);
     }
 
-    Pokemon_InitWith(newEncounter, species, level, INIT_IVS_RANDOM, TRUE, newEncounterPersonality, OTID_SET, encounterFieldParams->trainerID);
+    Pokemon_InitWith(newEncounter, species, ScaleWildLevel(level, encounterFieldParams->playerLevel), INIT_IVS_RANDOM, TRUE, newEncounterPersonality, OTID_SET, encounterFieldParams->trainerID);
 
     GF_ASSERT(AddWildMonToParty(partySlot, encounterFieldParams, newEncounter, battleParams));
     Heap_Free(newEncounter);
@@ -1079,7 +1081,7 @@ static void CreateWildMon(u16 species, u8 level, const int partyDest, const Wild
         return;
     }
 
-    sub_02074044(newEncounter, species, level, 32, GetNatureForWildMon(firstPartyMon, encounterFieldParams));
+    sub_02074044(newEncounter, species, ScaleWildLevel(level, encounterFieldParams->playerLevel), 32, GetNatureForWildMon(firstPartyMon, encounterFieldParams));
     Pokemon_SetValue(newEncounter, MON_DATA_OT_ID, &encounterFieldParams->trainerID);
 
     GF_ASSERT(AddWildMonToParty(partyDest, encounterFieldParams, newEncounter, battleParams));
@@ -1528,6 +1530,7 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
     }
 
     encounterFieldParams->firstBattlerLevel = 0;
+    encounterFieldParams->playerLevel = Pokemon_GetValue(firstPartyMon, MON_DATA_LEVEL, NULL);
     encounterFieldParams->repelActive = FALSE;
     encounterFieldParams->ignoreAbilityBlock = FALSE;
 
@@ -1545,4 +1548,17 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
     }
 
     encounterFieldParams->trainerID = TrainerInfo_ID(SaveData_GetTrainerInfo(fieldSystem->saveData));
+}
+
+static u8 ScaleWildLevel(u8 baseLevel, u8 playerLevel)
+{
+    if (playerLevel > baseLevel) {
+        baseLevel += (playerLevel - baseLevel) / 2;
+    }
+
+    if (baseLevel > 100) {
+        return 100;
+    }
+
+    return baseLevel;
 }
