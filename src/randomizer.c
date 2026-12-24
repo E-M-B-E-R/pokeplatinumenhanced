@@ -120,7 +120,7 @@ u16 Randomizer_RandomWildSpecies(u16 species, int mapID)
 {
     u16 newSpecies;
     // Route 201 uses its own salt so its replacements differ from the earlier roll
-    u32 state = SeedFrom(mapID, species, mapID == MAP_HEADER_ROUTE_201 ? 0x7C3B : 0x5A17);
+    u32 state = SeedFrom(mapID, species, mapID == MAP_HEADER_ROUTE_201 ? 0x3D91 : 0x5A17);
 
     do {
         newSpecies = 1 + NextRandom(&state) % NATIONAL_DEX_COUNT;
