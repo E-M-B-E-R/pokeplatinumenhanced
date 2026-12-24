@@ -2206,10 +2206,7 @@ static BOOL BtlCmd_CalcExpGain(BattleSystem *battleSys, BattleContext *battleCtx
                     totalMonsGainingExp++;
                 }
 
-                u16 item = Pokemon_GetValue(mon, MON_DATA_HELD_ITEM, NULL);
-                if (BattleSystem_GetItemData(battleCtx, item, ITEM_PARAM_HOLD_EFFECT) == HOLD_EFFECT_EXP_SHARE) {
-                    totalMonsWithExpShare++;
-                }
+                totalMonsWithExpShare++; // every healthy party member acts as if holding an Exp. Share
             }
         }
 
@@ -9755,7 +9752,7 @@ static void BattleScript_GetExpTask(SysTask *task, void *inData)
         item = Pokemon_GetValue(mon, MON_DATA_HELD_ITEM, NULL);
         itemEffect = Item_LoadParam(item, ITEM_PARAM_HOLD_EFFECT, HEAP_ID_BATTLE);
 
-        if (itemEffect == HOLD_EFFECT_EXP_SHARE || (data->battleCtx->sideGetExpMask[battler] & FlagIndex(slot))) {
+        if (Pokemon_GetValue(mon, MON_DATA_HP, NULL) || (data->battleCtx->sideGetExpMask[battler] & FlagIndex(slot))) {
             break;
         }
     }
@@ -9791,9 +9788,7 @@ static void BattleScript_GetExpTask(SysTask *task, void *inData)
                 totalExp = data->battleCtx->gainedExp;
             }
 
-            if (itemEffect == HOLD_EFFECT_EXP_SHARE) {
-                totalExp += data->battleCtx->sharedExp;
-            }
+            totalExp += data->battleCtx->sharedExp;
 
             if (itemEffect == HOLD_EFFECT_EXP_UP) {
                 totalExp = totalExp * 150 / 100;
