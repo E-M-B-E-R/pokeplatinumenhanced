@@ -461,7 +461,12 @@ static BOOL MovementAction_Walk_Step1(MapObject *mapObj)
     MapObject_SetStatusFlagOn(mapObj, MAP_OBJ_STATUS_END_MOVEMENT | MAP_OBJ_STATUS_5);
     MapObject_UpdateCoords(mapObj);
     sub_02062B68(mapObj);
-    sub_02062A0C(mapObj, MAP_OBJ_UNK_A0_00);
+
+    // keep the run animation going across the shortened steps
+    if (data->unused != MAP_OBJ_UNK_A0_09) {
+        sub_02062A0C(mapObj, MAP_OBJ_UNK_A0_00);
+    }
+
     MapObject_AdvanceMovementStep(mapObj);
 
     return TRUE;
