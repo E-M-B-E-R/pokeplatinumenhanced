@@ -1494,6 +1494,22 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
 
     encounterFieldParams->firstBattlerLevel = 0;
     encounterFieldParams->playerLevel = Pokemon_GetValue(firstPartyMon, MON_DATA_LEVEL, NULL);
+
+    // scale off the strongest non-egg party member, never below the lead
+    Party *scalingParty = SaveData_GetParty(fieldSystem->saveData);
+
+    for (int i = 0; i < Party_GetCurrentCount(scalingParty); i++) {
+        Pokemon *partyMon = Party_GetPokemonBySlotIndex(scalingParty, i);
+
+        if (!Pokemon_GetValue(partyMon, MON_DATA_IS_EGG, NULL)) {
+            int partyLevel = Pokemon_GetValue(partyMon, MON_DATA_LEVEL, NULL);
+
+            if (partyLevel > encounterFieldParams->playerLevel) {
+                encounterFieldParams->playerLevel = partyLevel;
+            }
+        }
+    }
+
     encounterFieldParams->repelActive = FALSE;
     encounterFieldParams->ignoreAbilityBlock = FALSE;
 
@@ -1519,12 +1535,12 @@ static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encount
         return baseLevel;
     }
 
-    int level = encounterFieldParams->playerLevel - 2 + LCRNG_RandMod(6);
+    int level = encounterFieldParams->playerLevel - 1 + LCRNG_RandMod(6);
 
     if (encounterFieldParams->firstMonAbility == ABILITY_HUSTLE
         || encounterFieldParams->firstMonAbility == ABILITY_VITAL_SPIRIT
         || encounterFieldParams->firstMonAbility == ABILITY_PRESSURE) {
-        int secondRoll = encounterFieldParams->playerLevel - 2 + LCRNG_RandMod(6);
+        int secondRoll = encounterFieldParams->playerLevel - 1 + LCRNG_RandMod(6);
         level = MATH_MAX(level, secondRoll);
     }
 
