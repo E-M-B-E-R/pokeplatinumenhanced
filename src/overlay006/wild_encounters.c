@@ -120,6 +120,52 @@ static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encount
 static BOOL sRandomizeWildMon = TRUE;
 static int sWildMapID = 0;
 static int sWildBadgeCount = 0;
+static BOOL sMapHasGrass = FALSE;
+static BOOL sMapHasWater = FALSE;
+static int sExtraEncounterIdx = -1;
+
+#define NUM_EXTRA_ENCOUNTERS 2
+
+// Randomizer: every wild map gets two extra species. Each one takes a 1-in-14 share of the
+// encounters (the original twelve slots are scaled down accordingly) and only appears during
+// a random combination of morning/day/night. They go to grass if the map has grass, else water.
+static int RollExtraEncounter(u8 encounterType)
+{
+    BOOL applies;
+
+    if (encounterType == ENCOUNTER_TYPE_GRASS) {
+        applies = sMapHasGrass;
+    } else {
+        applies = sMapHasWater && !sMapHasGrass;
+    }
+
+    if (!applies) {
+        return -1;
+    }
+
+    int idx = LCRNG_RandMod(MAX_GRASS_ENCOUNTERS + NUM_EXTRA_ENCOUNTERS);
+
+    if (idx < MAX_GRASS_ENCOUNTERS) {
+        return -1;
+    }
+
+    idx -= MAX_GRASS_ENCOUNTERS;
+
+    int timeOfDay = GetTimeOfDay();
+    int bucket = 2;
+
+    if (timeOfDay == TIMEOFDAY_MORNING) {
+        bucket = 0;
+    } else if (timeOfDay == TIMEOFDAY_DAY || timeOfDay == TIMEOFDAY_TWILIGHT) {
+        bucket = 1;
+    }
+
+    if (Randomizer_ExtraEncounterTimeMask(sWildMapID, idx) & (1 << bucket)) {
+        return idx;
+    }
+
+    return -1;
+}
 
 static const u8 UnownMostForms[] = {
     UNOWN_FORM_A,
@@ -997,7 +1043,11 @@ static void CreateWildMonShinyWithGenderOrNature(u16 species, const u8 level, co
     Pokemon_Init(newEncounter);
 
     if (sRandomizeWildMon && !Randomizer_IsLegendary(species) && !(species == SPECIES_SHINX && sWildMapID == MAP_HEADER_ROUTE_202)) {
-        species = Randomizer_RandomWildSpecies(species, sWildMapID, sWildBadgeCount < 4);
+        if (sExtraEncounterIdx >= 0) {
+            species = Randomizer_RandomWildSpecies(0x400 + sExtraEncounterIdx, sWildMapID, sWildBadgeCount < 4);
+        } else {
+            species = Randomizer_RandomWildSpecies(species, sWildMapID, sWildBadgeCount < 4);
+        }
     }
 
     BOOL abilityInEffect = FALSE;
@@ -1066,6 +1116,7 @@ static BOOL TryGenerateWildMon(Pokemon *firstPartyMon, const int fishingRodType,
     BOOL forcedSlot;
     u8 encounterSlot = 0;
     u8 level = 0;
+    int extraIdx = sRandomizeWildMon ? RollExtraEncounter(encounterType) : -1;
 
     switch (encounterType) {
     case ENCOUNTER_TYPE_GRASS:
@@ -1108,15 +1159,28 @@ static BOOL TryGenerateWildMon(Pokemon *firstPartyMon, const int fishingRodType,
         GF_ASSERT(FALSE);
     }
 
+    if (extraIdx >= 0) {
+        if (encounterType == ENCOUNTER_TYPE_GRASS) {
+            level = encounterTable[0].maxLevel;
+        } else {
+            level = GetWildMonLevel(&encounterTable[0], encounterFieldParams);
+        }
+
+        sExtraEncounterIdx = extraIdx;
+    }
+
     if (FirstMonAbilityPreventsEncounter(encounterFieldParams, firstPartyMon, level)) {
+        sExtraEncounterIdx = -1;
         return FALSE;
     }
 
     if (RepelPreventsEncounter(level, encounterFieldParams) == TRUE) {
+        sExtraEncounterIdx = -1;
         return FALSE;
     }
 
     CreateWildMon(encounterTable[encounterSlot].species, level, partyDest, encounterFieldParams, firstPartyMon, battleParams);
+    sExtraEncounterIdx = -1;
     return TRUE;
 }
 
@@ -1510,6 +1574,14 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
     }
 
     sWildMapID = fieldSystem->location->mapHeaderID;
+
+    const WildEncounters *mapEncounters = MapHeaderData_GetWildEncounters(fieldSystem);
+
+    sMapHasGrass = mapEncounters->grassEncounters.encounterRate != 0;
+    sMapHasWater = mapEncounters->surfEncounters.encounterRate != 0
+        || mapEncounters->oldRodEncounters.encounterRate != 0
+        || mapEncounters->goodRodEncounters.encounterRate != 0
+        || mapEncounters->superRodEncounters.encounterRate != 0;
     sWildBadgeCount = TrainerInfo_BadgeCount(SaveData_GetTrainerInfo(fieldSystem->saveData));
     encounterFieldParams->firstBattlerLevel = 0;
     encounterFieldParams->playerLevel = Pokemon_GetValue(firstPartyMon, MON_DATA_LEVEL, NULL);

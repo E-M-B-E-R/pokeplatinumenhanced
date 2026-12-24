@@ -116,6 +116,13 @@ static BOOL IsRivalStarterLine(u16 species)
     }
 }
 
+u8 Randomizer_ExtraEncounterTimeMask(int mapID, int extraIdx)
+{
+    u32 state = SeedFrom(mapID, extraIdx, 0x2B7D);
+
+    return 1 + NextRandom(&state) % 7;
+}
+
 u16 Randomizer_RandomWildSpecies(u16 species, int mapID, BOOL sinnohOnly)
 {
     u16 newSpecies;

@@ -8,6 +8,7 @@ BOOL Randomizer_IsLegendary(u16 species);
 /**
  * @brief Picks a random non-legendary species for a wild encounter.
  */
+u8 Randomizer_ExtraEncounterTimeMask(int mapID, int extraIdx);
 u16 Randomizer_RandomWildSpecies(u16 species, int mapID, BOOL sinnohOnly);
 
 /**
