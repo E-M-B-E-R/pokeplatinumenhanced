@@ -3,6 +3,7 @@
 #include "constants/battle.h"
 #include "constants/pokemon.h"
 #include "constants/species.h"
+#include "generated/items.h"
 #include "generated/trainer_message_types.h"
 #include "generated/trainers.h"
 
@@ -28,6 +29,7 @@ static u8 CalcPartyReferenceLevel(Party *party);
 static int CalcTrainerLevelDelta(const FieldBattleDTO *dto, int battler, const void *trparty, u8 partyReferenceLevel);
 static int GetTrainerClassLevelBonus(int trainerClass);
 static void FillGymLeaderParty(Party *party, Pokemon *mon);
+static void GiveEmptyHeldItemsBerries(Party *party);
 
 void Trainer_Encounter(FieldBattleDTO *dto, const SaveData *saveData, enum HeapID heapID)
 {
@@ -331,8 +333,35 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         FillGymLeaderParty(dto->parties[battler], mon);
     }
 
+    GiveEmptyHeldItemsBerries(dto->parties[battler]);
+
     Heap_Free(buf);
     Heap_Free(mon);
+}
+
+// Gives every Pokemon without a held item a random berry that is used in battle.
+static void GiveEmptyHeldItemsBerries(Party *party)
+{
+    static const u16 sBerries[] = {
+        ITEM_CHERI_BERRY,
+        ITEM_CHESTO_BERRY,
+        ITEM_PECHA_BERRY,
+        ITEM_RAWST_BERRY,
+        ITEM_ASPEAR_BERRY,
+        ITEM_PERSIM_BERRY,
+        ITEM_LUM_BERRY,
+        ITEM_ORAN_BERRY,
+        ITEM_SITRUS_BERRY,
+    };
+
+    for (int i = 0; i < Party_GetCurrentCount(party); i++) {
+        Pokemon *mon = Party_GetPokemonBySlotIndex(party, i);
+
+        if (Pokemon_GetValue(mon, MON_DATA_HELD_ITEM, NULL) == ITEM_NONE) {
+            u16 item = sBerries[LCRNG_RandMod(NELEMS(sBerries))];
+            Pokemon_SetValue(mon, MON_DATA_HELD_ITEM, &item);
+        }
+    }
 }
 
 // Pads a gym leader's party up to six Pokemon using random species at the level of the ace.
