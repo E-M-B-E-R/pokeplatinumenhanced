@@ -8,7 +8,7 @@ BOOL Randomizer_IsLegendary(u16 species);
 /**
  * @brief Picks a random non-legendary species for a wild encounter.
  */
-u16 Randomizer_RandomWildSpecies(void);
+u16 Randomizer_RandomWildSpecies(u16 species, int mapID);
 
 /**
  * @brief Deterministically replaces a trainer's Pokemon species. Legendaries and

@@ -115,15 +115,16 @@ static BOOL IsRivalStarterLine(u16 species)
     }
 }
 
-u16 Randomizer_RandomWildSpecies(void)
+u16 Randomizer_RandomWildSpecies(u16 species, int mapID)
 {
-    u16 species;
+    u16 newSpecies;
+    u32 state = SeedFrom(mapID, species, 0x5A17);
 
     do {
-        species = 1 + LCRNG_RandMod(NATIONAL_DEX_COUNT);
-    } while (Randomizer_IsLegendary(species));
+        newSpecies = 1 + NextRandom(&state) % NATIONAL_DEX_COUNT;
+    } while (Randomizer_IsLegendary(newSpecies));
 
-    return species;
+    return newSpecies;
 }
 
 u16 Randomizer_TrainerSpecies(u16 species, int trainerID, BOOL isRival, int slot)

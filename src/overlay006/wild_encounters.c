@@ -117,6 +117,7 @@ static void ModifyEncounterRateWithFlute(FieldSystem *fieldSystem, u8 *param1);
 static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encounterFieldParams);
 
 static BOOL sRandomizeWildMon = TRUE;
+static int sWildMapID = 0;
 
 static const u8 UnownMostForms[] = {
     UNOWN_FORM_A,
@@ -994,7 +995,7 @@ static void CreateWildMonShinyWithGenderOrNature(u16 species, const u8 level, co
     Pokemon_Init(newEncounter);
 
     if (sRandomizeWildMon && !Randomizer_IsLegendary(species)) {
-        species = Randomizer_RandomWildSpecies();
+        species = Randomizer_RandomWildSpecies(species, sWildMapID);
     }
 
     BOOL abilityInEffect = FALSE;
@@ -1506,6 +1507,7 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
         encounterFieldParams->firstMonAbility = ABILITY_BAD_DREAMS; // ABILITY_BAD_DREAMS seemingly standing in for ABILITY_NONE. Bad Dreams doesn't have a field effect anyway.
     }
 
+    sWildMapID = fieldSystem->location->mapHeaderID;
     encounterFieldParams->firstBattlerLevel = 0;
     encounterFieldParams->playerLevel = Pokemon_GetValue(firstPartyMon, MON_DATA_LEVEL, NULL);
     encounterFieldParams->repelActive = FALSE;
