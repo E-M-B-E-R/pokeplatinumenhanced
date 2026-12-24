@@ -1040,7 +1040,7 @@ static void PlayerAvatar_SetMovement_NormalOverworld(PlayerAvatar *playerAvatar,
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
-            if ((keyPad & PAD_BUTTON_B) == 0) {
+            if ((keyPress & PAD_BUTTON_B) == 0) {
                 movementAction = MOVEMENT_ACTION_RUN_NORTH;
                 speed = PLAYER_ACTION_SPEED_FAST;
             }
@@ -1116,7 +1116,7 @@ static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar,
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
-            if ((keyPad & PAD_BUTTON_B) == 0) {
+            if ((keyPress & PAD_BUTTON_B) == 0) {
                 movementAction = MOVEMENT_ACTION_RUN_NORTH;
                 speed = PLAYER_ACTION_SPEED_FAST;
             }
@@ -1161,8 +1161,11 @@ static void PlayerAvatar_UpdateMovement_NormalDistortion(PlayerAvatar *playerAva
         } else {
             actionSpeed = PLAYER_ACTION_SPEED_NORMAL;
             movementAction = walkActionTable[dir];
-            actionSpeed = PLAYER_ACTION_SPEED_FAST;
-            movementAction = runActionTable[dir];
+
+            if ((keyPress & PAD_BUTTON_B) == 0) {
+                actionSpeed = PLAYER_ACTION_SPEED_FAST;
+                movementAction = runActionTable[dir];
+            }
 
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
         }
