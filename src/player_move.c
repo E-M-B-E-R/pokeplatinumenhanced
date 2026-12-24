@@ -1040,8 +1040,10 @@ static void PlayerAvatar_SetMovement_NormalOverworld(PlayerAvatar *playerAvatar,
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
-            movementAction = MOVEMENT_ACTION_RUN_NORTH;
-            speed = PLAYER_ACTION_SPEED_FAST;
+            if ((keyPad & PAD_BUTTON_B) == 0) {
+                movementAction = MOVEMENT_ACTION_RUN_NORTH;
+                speed = PLAYER_ACTION_SPEED_FAST;
+            }
 
             movementAction = MapObject_GetDeepSnowMovementAction(mapObj, MapObject_GetCurrTileBehavior(mapObj), movementAction);
 
@@ -1075,7 +1077,7 @@ static void PlayerAvatar_SetMovement_NormalOverworld(PlayerAvatar *playerAvatar,
 /**
  * Set movement function for the moving state while walking, running, or surfing on the distortion floor.
  */
-static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar, MapObject *mapObject, int dir, u16 unused3, u16 keyPress)
+static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar, MapObject *mapObject, int dir, u16 keyPad, u16 keyPress)
 {
     int movementAction;
     int speed;
@@ -1113,8 +1115,11 @@ static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar,
         } else {
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
-            movementAction = MOVEMENT_ACTION_RUN_NORTH;
-            speed = PLAYER_ACTION_SPEED_FAST;
+
+            if ((keyPad & PAD_BUTTON_B) == 0) {
+                movementAction = MOVEMENT_ACTION_RUN_NORTH;
+                speed = PLAYER_ACTION_SPEED_FAST;
+            }
 
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
             PlayerAvatar_StartStep(playerAvatar);
