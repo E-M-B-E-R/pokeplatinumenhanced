@@ -79,6 +79,17 @@ SunyshoreGymRoom3_VolknerAlreadyHaveBeaconBadge:
     Message SunyshoreGymRoom3_Text_Afterbadge
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, SunyshoreGymRoom3_VolknerAlreadyHaveBeaconBadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_VOLKNER
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, SunyshoreGymRoom3_LostBattle
+    ReleaseAll
+    End
+
+SunyshoreGymRoom3_VolknerAlreadyHaveBeaconBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 

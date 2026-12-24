@@ -873,6 +873,12 @@
         "It will be fixed if you enter the\n",
         "Hall of Fame again.\r"
       ]
+    },
+    {
+      "id": "CommonStrings_Text_GymRematchPrompt",
+      "en_US": [
+        "Would you like a rematch?"
+      ]
     }
   ]
 }

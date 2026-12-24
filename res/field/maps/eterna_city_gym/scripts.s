@@ -110,6 +110,17 @@ EternaGym_Gardenia_AlreadyHaveForestbadge:
     Message EternaGym_Text_GardeniaGymBeaten
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, EternaGym_Gardenia_AlreadyHaveForestbadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_GARDENIA
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, EternaGym_LostBattle
+    ReleaseAll
+    End
+
+EternaGym_Gardenia_AlreadyHaveForestbadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 

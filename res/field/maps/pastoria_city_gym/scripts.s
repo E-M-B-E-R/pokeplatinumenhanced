@@ -96,6 +96,17 @@ PastoriaGym_WakeAlreadyHaveFenBadge:
     Message PastoriaGym_Text_WakeAfterbadge
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, PastoriaGym_WakeAlreadyHaveFenBadge_RematchDeclined
+    CloseMessage
+    StartTrainerBattle TRAINER_LEADER_WAKE
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, PastoriaGym_LostBattle
+    ReleaseAll
+    End
+
+PastoriaGym_WakeAlreadyHaveFenBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 

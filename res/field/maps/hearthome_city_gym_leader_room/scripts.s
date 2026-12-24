@@ -110,6 +110,19 @@ HearthomeGym_FantinaAfterBadge:
     Message HearthomeGym_Text_FantinaAfterBadge
     WaitButton
     CloseMessage
+    CallCommonScript CommonScript_GymRematchPrompt
+    GoToIfEq VAR_RESULT, MENU_NO, HearthomeGym_FantinaAfterBadge_RematchDeclined
+    CloseMessage
+    SetFlag FLAG_MAP_LOCAL_REMOVE_OBJECT
+    StartTrainerBattle TRAINER_LEADER_FANTINA
+    ClearFlag FLAG_MAP_LOCAL_REMOVE_OBJECT
+    CheckWonBattle VAR_RESULT
+    GoToIfEq VAR_RESULT, FALSE, HearthomeGym_LostBattle
+    ReleaseAll
+    End
+
+HearthomeGym_FantinaAfterBadge_RematchDeclined:
+    CloseMessage
     ReleaseAll
     End
 
