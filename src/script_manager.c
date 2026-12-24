@@ -24,6 +24,7 @@
 #include "narc.h"
 #include "player_avatar.h"
 #include "start_menu.h"
+#include "randomizer.h"
 #include "string_gf.h"
 #include "trainer_data.h"
 #include "vars_flags.h"
@@ -586,7 +587,7 @@ static BOOL ScriptManager_SetHiddenItem(ScriptManager *scriptManager, u16 script
         return FALSE;
     }
 
-    *scriptParam0 = item[i].item;
+    *scriptParam0 = Randomizer_ShuffleFoundItem(item[i].item);
     *scriptParam1 = item[i].qty;
     *scriptParam2 = Script_GetHiddenItemFlag(scriptID);
 

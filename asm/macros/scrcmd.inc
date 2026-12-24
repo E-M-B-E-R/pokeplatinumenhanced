@@ -5241,6 +5241,11 @@
     ReleaseAll
     .endm
 
+    .macro ShuffleItem var
+    .short SCRCMD_SHUFFLEITEM
+    .short \var
+    .endm
+
     .text
     .globl _start
 _start:

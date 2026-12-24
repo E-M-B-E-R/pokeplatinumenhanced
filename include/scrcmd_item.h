@@ -4,6 +4,7 @@
 #include "field_script_context.h"
 
 BOOL ScrCmd_AddItem(ScriptContext *ctx);
+BOOL ScrCmd_ShuffleItem(ScriptContext *ctx);
 BOOL ScrCmd_RemoveItem(ScriptContext *ctx);
 BOOL ScrCmd_CanFitItem(ScriptContext *ctx);
 BOOL ScrCmd_CheckItem(ScriptContext *ctx);

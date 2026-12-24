@@ -77,6 +77,7 @@ Static main
 	Object src/charcode.c
 	Object src/math_util.c
 	Object src/text.c
+	Object src/randomizer.c
 	Object src/vram_transfer.c
 	Object src/cell_transfer.c
 	Object src/billboard_vram_transfer.c

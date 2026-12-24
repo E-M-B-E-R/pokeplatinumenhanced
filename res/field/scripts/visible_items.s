@@ -2300,6 +2300,7 @@ VisibleItems_TryGiveItem:
     FacePlayer
     WaitSE SE_CONFIRM_sseq_3
     SetVar VAR_0x8004, VAR_0x8008
+    ShuffleItem VAR_0x8004
     SetVar VAR_0x8005, VAR_0x8009
     CanFitItem VAR_0x8004, VAR_0x8005, VAR_RESULT
     GoToIfEq VAR_RESULT, TRUE, VisibleItems_GiveItem

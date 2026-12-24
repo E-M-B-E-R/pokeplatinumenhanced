@@ -43,6 +43,7 @@
 #include "pokedex.h"
 #include "pokemon.h"
 #include "pokeradar.h"
+#include "randomizer.h"
 #include "roaming_pokemon.h"
 #include "rtc.h"
 #include "save_player.h"
@@ -114,6 +115,8 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
 static void ModifyEncounterRateWithHeldItem(Pokemon *param0, u8 *param1);
 static void ModifyEncounterRateWithFlute(FieldSystem *fieldSystem, u8 *param1);
 static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encounterFieldParams);
+
+static BOOL sRandomizeWildMon = TRUE;
 
 static const u8 UnownMostForms[] = {
     UNOWN_FORM_A,
@@ -982,13 +985,17 @@ static u8 GetWildMonLevel(const EncounterSlot *slot, const WildEncounters_FieldP
 
 // Creates a mon with a personality that will make it shiny, and complies with Cute Charm/Synchronize.
 // It only has to check one or the other, not both, because only one ability can be in effect at a time.
-static void CreateWildMonShinyWithGenderOrNature(const u16 species, const u8 level, const int partySlot, const u32 param3, const WildEncounters_FieldParams *encounterFieldParams, Pokemon *firstPartyMon, FieldBattleDTO *battleParams)
+static void CreateWildMonShinyWithGenderOrNature(u16 species, const u8 level, const int partySlot, const u32 param3, const WildEncounters_FieldParams *encounterFieldParams, Pokemon *firstPartyMon, FieldBattleDTO *battleParams)
 {
     u8 firstMonGender;
     u8 firstMonNature;
 
     Pokemon *newEncounter = Pokemon_New(HEAP_ID_FIELD2);
     Pokemon_Init(newEncounter);
+
+    if (sRandomizeWildMon && !Randomizer_IsLegendary(species)) {
+        species = Randomizer_RandomWildSpecies();
+    }
 
     BOOL abilityInEffect = FALSE;
 
@@ -1197,7 +1204,9 @@ void CreateWildMon_Scripted(FieldSystem *fieldSystem, u16 species, u8 level, Fie
     WildEncounters_FieldParams encounterFieldParams;
     InitEncounterFieldParams(fieldSystem, firstPartyMon, NULL, &encounterFieldParams);
 
+    sRandomizeWildMon = FALSE;
     CreateWildMon(species, level, 1, &encounterFieldParams, firstPartyMon, battleParams);
+    sRandomizeWildMon = TRUE;
     return;
 }
 
@@ -1425,6 +1434,11 @@ static BOOL AddWildMonToParty(const int partySlot, const WildEncounters_FieldPar
     }
 
     Pokemon_GiveHeldItem(mon, battleParams->battleType, hasCompoundEyes);
+
+    if (sRandomizeWildMon) {
+        u16 randomItem = Randomizer_RandomHeldItem();
+        Pokemon_SetValue(mon, MON_DATA_HELD_ITEM, &randomItem);
+    }
 
     u8 form;
 

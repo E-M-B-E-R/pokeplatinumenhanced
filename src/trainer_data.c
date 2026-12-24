@@ -20,6 +20,7 @@
 #include "narc.h"
 #include "party.h"
 #include "pokemon.h"
+#include "randomizer.h"
 #include "savedata.h"
 #include "savedata_misc.h"
 #include "string_gf.h"
@@ -215,6 +216,13 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
+            u16 newSpecies = Randomizer_TrainerSpecies(species, dto->trainerIDs[battler], dto->trainer[battler].header.trainerType == TRAINER_CLASS_RIVAL, i);
+
+            if (newSpecies != species) {
+                species = newSpecies;
+                form = 0;
+            }
+
             u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
@@ -241,6 +249,13 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
+            u16 newSpecies = Randomizer_TrainerSpecies(species, dto->trainerIDs[battler], dto->trainer[battler].header.trainerType == TRAINER_CLASS_RIVAL, i);
+
+            if (newSpecies != species) {
+                species = newSpecies;
+                form = 0;
+            }
+
             u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
@@ -255,10 +270,6 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
 
             Pokemon_InitWith(mon, species, level, ivs, TRUE, rnd, OTID_NOT_SHINY, 0);
 
-            for (j = 0; j < 4; j++) {
-                Pokemon_SetMoveSlot(mon, trmon[i].moves[j], j);
-            }
-
             Pokemon_SetBallSeal(trmon[i].cbSeal, mon, heapID);
             Pokemon_SetValue(mon, MON_DATA_FORM, &form);
             Party_AddPokemon(dto->parties[battler], mon);
@@ -272,6 +283,13 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
+            u16 newSpecies = Randomizer_TrainerSpecies(species, dto->trainerIDs[battler], dto->trainer[battler].header.trainerType == TRAINER_CLASS_RIVAL, i);
+
+            if (newSpecies != species) {
+                species = newSpecies;
+                form = 0;
+            }
+
             u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
@@ -299,6 +317,13 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
         for (i = 0; i < dto->trainer[battler].header.partySize; i++) {
             u16 species = trmon[i].species & 0x3FF;
             u8 form = (trmon[i].species & 0xFC00) >> TRAINER_MON_FORM_SHIFT;
+            u16 newSpecies = Randomizer_TrainerSpecies(species, dto->trainerIDs[battler], dto->trainer[battler].header.trainerType == TRAINER_CLASS_RIVAL, i);
+
+            if (newSpecies != species) {
+                species = newSpecies;
+                form = 0;
+            }
+
             u8 level = MATH_MIN(trmon[i].level + levelDelta, 100);
 
             rnd = trmon[i].ivScale + level + species + dto->trainerIDs[battler];
@@ -313,10 +338,6 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
 
             Pokemon_InitWith(mon, species, level, ivs, TRUE, rnd, OTID_NOT_SHINY, 0);
             Pokemon_SetValue(mon, MON_DATA_HELD_ITEM, &trmon[i].item);
-
-            for (j = 0; j < 4; j++) {
-                Pokemon_SetMoveSlot(mon, trmon[i].moves[j], j);
-            }
 
             Pokemon_SetBallSeal(trmon[i].cbSeal, mon, heapID);
             Pokemon_SetValue(mon, MON_DATA_FORM, &form);

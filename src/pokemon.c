@@ -51,6 +51,7 @@
 #include "trainer_data.h"
 #include "trainer_info.h"
 #include "unk_02017038.h"
+#include "randomizer.h"
 #include "unk_02092494.h"
 
 #include "res/pokemon/regional_pokedex_size.h"
@@ -4586,6 +4587,7 @@ void Pokemon_LoadLevelUpMovesOf(int monSpecies, int monForm, u16 *monLevelUpMove
 {
     monSpecies = Pokemon_GetFormNarcIndex(monSpecies, monForm);
     NARC_ReadWholeMemberByIndexPair(monLevelUpMoves, NARC_INDEX_POKETOOL__PERSONAL__WOTBL, monSpecies);
+    Randomizer_RandomizeLearnset(monSpecies, monLevelUpMoves);
 }
 
 void PlayCryWithParams(ChatotCry *chatotCry, enum PokemonCryMod cryMod, u16 species, int form, int pan, int volume, BOOL forceDefaultChatot, enum HeapID heapID)

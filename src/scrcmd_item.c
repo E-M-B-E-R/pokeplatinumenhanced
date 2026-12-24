@@ -11,6 +11,7 @@
 #include "field_script_context.h"
 #include "inlines.h"
 #include "item.h"
+#include "randomizer.h"
 #include "unk_0205DFC4.h"
 
 BOOL ScrCmd_AddItem(ScriptContext *ctx)
@@ -94,5 +95,12 @@ BOOL ScrCmd_Dummy081(ScriptContext *ctx)
 
 BOOL ScrCmd_Dummy082(ScriptContext *ctx)
 {
+    return FALSE;
+}
+
+BOOL ScrCmd_ShuffleItem(ScriptContext *ctx)
+{
+    u16 *item = ScriptContext_GetVarPointer(ctx);
+    *item = Randomizer_ShuffleFoundItem(*item);
     return FALSE;
 }
