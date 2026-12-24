@@ -4,6 +4,7 @@
 #include "constants/heap.h"
 
 #include "appearance.h"
+#include "bag.h"
 #include "berry_patches.h"
 #include "game_options.h"
 #include "heap.h"
@@ -26,6 +27,7 @@
 
 #include "constdata/const_020EA10C.h"
 #include "constdata/const_020EA11C.h"
+#include "generated/items.h"
 
 static int GameStartRowanIntro_Init(ApplicationManager *appMan, int *state);
 static int GameStartRowanIntro_Main(ApplicationManager *appMan, int *state);
@@ -39,7 +41,7 @@ static int GameStartLoadSave_Exit(ApplicationManager *appMan, int *state);
 
 static void InitializeNewSave(enum HeapID heapID, SaveData *saveData, BOOL setTrainerID);
 static void TryLoadingSave(int unused, SaveData *saveData);
-static void StartNewSave(int unused, SaveData *saveData);
+static void StartNewSave(enum HeapID heapID, SaveData *saveData);
 
 extern const ApplicationManagerTemplate gRowanIntroAppTemplate;
 
@@ -178,10 +180,11 @@ static void TryLoadingSave(int unused, SaveData *saveData)
     }
 }
 
-static void StartNewSave(int unused, SaveData *saveData)
+static void StartNewSave(enum HeapID heapID, SaveData *saveData)
 {
     SaveData_Clear(saveData);
     InitPlayerStartLocation(saveData);
     TrainerInfo_SetMoney(SaveData_GetTrainerInfo(saveData), 3000);
+    Bag_TryAddItem(SaveData_GetBag(saveData), ITEM_BICYCLE, 1, heapID);
     SystemFlag_SetBagAcquired(SaveData_GetVarsFlags(saveData));
 }

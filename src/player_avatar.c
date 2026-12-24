@@ -17,6 +17,7 @@
 #include "overlay005/surf_mount_renderer.h"
 
 #include "heap.h"
+#include "math_util.h"
 #include "map_object.h"
 #include "map_object_move.h"
 #include "overworld_anim_manager.h"
@@ -665,7 +666,7 @@ void PlayerAvatar_SetMovementActionAndSpeed(PlayerAvatar *playerAvatar, u32 move
  */
 void PlayerData_Init(PlayerData *playerData)
 {
-    playerData->cyclingGear = 0;
+    playerData->cyclingGear = LCRNG_RandMod(2);
     playerData->runningShoes = FALSE;
     playerData->playerState = 0x0;
 }
