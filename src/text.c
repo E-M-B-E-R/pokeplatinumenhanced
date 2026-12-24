@@ -88,6 +88,10 @@ void Text_ResetAllPrinters()
 
 u8 Text_IsPrinterActive(u8 printerID)
 {
+    if (printerID >= MAX_TEXT_PRINTERS) {
+        return FALSE;
+    }
+
     return Text_IsPrinterTaskActive(printerID);
 }
 
@@ -222,7 +226,7 @@ u8 Text_AddPrinter(const TextPrinterTemplate *template, u32 renderDelay, TextPri
     Text_FreePrinterIconGfx(printer);
     Heap_Free(printer);
 
-    return MAX_TEXT_PRINTERS;
+    return 0xFF;
 }
 
 static void SysTask_RunTextPrinter(SysTask *task, void *data)
