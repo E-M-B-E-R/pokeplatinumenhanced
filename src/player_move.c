@@ -1040,6 +1040,11 @@ static void PlayerAvatar_SetMovement_NormalOverworld(PlayerAvatar *playerAvatar,
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
+            if (PlayerAvatar_IsRunButtonHeld(playerAvatar, keyPress) == FALSE) {
+                movementAction = MOVEMENT_ACTION_RUN_NORTH;
+                speed = PLAYER_ACTION_SPEED_FAST;
+            }
+
             movementAction = MapObject_GetDeepSnowMovementAction(mapObj, MapObject_GetCurrTileBehavior(mapObj), movementAction);
 
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
@@ -1111,6 +1116,11 @@ static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar,
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
+            if (PlayerAvatar_IsRunButtonHeld(playerAvatar, keyPress) == FALSE) {
+                movementAction = MOVEMENT_ACTION_RUN_NORTH;
+                speed = PLAYER_ACTION_SPEED_FAST;
+            }
+
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
             PlayerAvatar_StartStep(playerAvatar);
         }
@@ -1151,6 +1161,11 @@ static void PlayerAvatar_UpdateMovement_NormalDistortion(PlayerAvatar *playerAva
         } else {
             actionSpeed = PLAYER_ACTION_SPEED_NORMAL;
             movementAction = walkActionTable[dir];
+
+            if (PlayerAvatar_IsRunButtonHeld(playerAvatar, keyPress) == FALSE) {
+                actionSpeed = PLAYER_ACTION_SPEED_FAST;
+                movementAction = runActionTable[dir];
+            }
 
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
         }
