@@ -66,7 +66,15 @@ void Options_SetTextSpeed(Options *options, enum OptionsTextSpeed speed)
 
 u8 Options_TextFrameDelay(const Options *options)
 {
-    return TEXT_SPEED_INSTANT;
+    int speed = Options_TextSpeed(options);
+
+    if (speed == OPTIONS_TEXT_SPEED_SLOW) {
+        return TEXT_SPEED_SLOW;
+    } else if (speed == OPTIONS_TEXT_SPEED_NORMAL) {
+        return TEXT_SPEED_NORMAL;
+    } else {
+        return TEXT_SPEED_FAST;
+    }
 }
 
 int Options_SoundMode(const Options *options)
