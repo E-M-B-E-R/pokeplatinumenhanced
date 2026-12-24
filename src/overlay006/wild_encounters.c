@@ -119,6 +119,7 @@ static u8 ScaleWildLevel(u8 baseLevel, const WildEncounters_FieldParams *encount
 
 static BOOL sRandomizeWildMon = TRUE;
 static int sWildMapID = 0;
+static int sWildBadgeCount = 0;
 
 static const u8 UnownMostForms[] = {
     UNOWN_FORM_A,
@@ -996,7 +997,7 @@ static void CreateWildMonShinyWithGenderOrNature(u16 species, const u8 level, co
     Pokemon_Init(newEncounter);
 
     if (sRandomizeWildMon && !Randomizer_IsLegendary(species) && !(species == SPECIES_SHINX && sWildMapID == MAP_HEADER_ROUTE_202)) {
-        species = Randomizer_RandomWildSpecies(species, sWildMapID);
+        species = Randomizer_RandomWildSpecies(species, sWildMapID, sWildBadgeCount < 4);
     }
 
     BOOL abilityInEffect = FALSE;
@@ -1509,6 +1510,7 @@ static void InitEncounterFieldParams(FieldSystem *fieldSystem, Pokemon *firstPar
     }
 
     sWildMapID = fieldSystem->location->mapHeaderID;
+    sWildBadgeCount = TrainerInfo_BadgeCount(SaveData_GetTrainerInfo(fieldSystem->saveData));
     encounterFieldParams->firstBattlerLevel = 0;
     encounterFieldParams->playerLevel = Pokemon_GetValue(firstPartyMon, MON_DATA_LEVEL, NULL);
     encounterFieldParams->repelActive = FALSE;

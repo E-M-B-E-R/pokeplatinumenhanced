@@ -116,14 +116,19 @@ static BOOL IsRivalStarterLine(u16 species)
     }
 }
 
-u16 Randomizer_RandomWildSpecies(u16 species, int mapID)
+u16 Randomizer_RandomWildSpecies(u16 species, int mapID, BOOL sinnohOnly)
 {
     u16 newSpecies;
     // Route 201 uses its own salt so its replacements differ from the earlier roll
     u32 state = SeedFrom(mapID, species, mapID == MAP_HEADER_ROUTE_201 ? 0x3D91 : 0x5A17);
 
     do {
-        newSpecies = 1 + NextRandom(&state) % NATIONAL_DEX_COUNT;
+        if (sinnohOnly) {
+            // first half of the game: Sinnoh dex only (#387-#493)
+            newSpecies = SPECIES_TURTWIG + NextRandom(&state) % (SPECIES_ARCEUS - SPECIES_TURTWIG + 1);
+        } else {
+            newSpecies = 1 + NextRandom(&state) % NATIONAL_DEX_COUNT;
+        }
     } while (Randomizer_IsLegendary(newSpecies));
 
     return newSpecies;
