@@ -2,6 +2,7 @@
 
 #include "constants/battle.h"
 #include "constants/pokemon.h"
+#include "constants/species.h"
 #include "generated/trainer_message_types.h"
 #include "generated/trainers.h"
 
@@ -12,6 +13,7 @@
 #include "charcode_util.h"
 #include "field_battle_data_transfer.h"
 #include "heap.h"
+#include "inlines.h"
 #include "math_util.h"
 #include "message.h"
 #include "narc.h"
@@ -25,6 +27,7 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
 static u8 CalcPartyReferenceLevel(Party *party);
 static int CalcTrainerLevelDelta(const FieldBattleDTO *dto, int battler, const void *trparty, u8 partyReferenceLevel);
 static int GetTrainerClassLevelBonus(int trainerClass);
+static void FillGymLeaderParty(Party *party, Pokemon *mon);
 
 void Trainer_Encounter(FieldBattleDTO *dto, const SaveData *saveData, enum HeapID heapID)
 {
@@ -322,9 +325,39 @@ static void TrainerData_BuildParty(FieldBattleDTO *dto, int battler, enum HeapID
     }
     }
 
+    LCRNG_SetSeed(oldSeed);
+
+    if (GetTrainerClassLevelBonus(dto->trainer[battler].header.trainerType) == 2) {
+        FillGymLeaderParty(dto->parties[battler], mon);
+    }
+
     Heap_Free(buf);
     Heap_Free(mon);
-    LCRNG_SetSeed(oldSeed);
+}
+
+// Pads a gym leader's party up to six Pokemon using random species at the level of the ace.
+static void FillGymLeaderParty(Party *party, Pokemon *mon)
+{
+    int count = Party_GetCurrentCount(party);
+
+    if (count == 0) {
+        return;
+    }
+
+    u8 level = 1;
+    for (int i = 0; i < count; i++) {
+        u8 monLevel = Pokemon_GetValue(Party_GetPokemonBySlotIndex(party, i), MON_DATA_LEVEL, NULL);
+        level = MATH_MAX(level, monLevel);
+    }
+
+    while (count < MAX_PARTY_SIZE) {
+        u16 species = 1 + LCRNG_RandMod(NATIONAL_DEX_COUNT);
+        u32 personality = LCRNG_Next() | (LCRNG_Next() << 16);
+
+        Pokemon_InitWith(mon, species, level, MAX_IVS_SINGLE_STAT, TRUE, personality, OTID_NOT_SHINY, 0);
+        Party_AddPokemon(party, mon);
+        count++;
+    }
 }
 
 // Returns 0 if the party has no non-egg Pokemon, which disables scaling.
