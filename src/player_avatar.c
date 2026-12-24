@@ -17,6 +17,7 @@
 #include "overlay005/surf_mount_renderer.h"
 
 #include "heap.h"
+#include "inlines.h"
 #include "math_util.h"
 #include "map_object.h"
 #include "map_object_move.h"
