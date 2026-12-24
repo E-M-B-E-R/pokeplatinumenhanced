@@ -1040,12 +1040,8 @@ static void PlayerAvatar_SetMovement_NormalOverworld(PlayerAvatar *playerAvatar,
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
 
-            PlayerData *playerData = PlayerAvatar_PlayerData(playerAvatar);
-
-            if (PlayerData_HasRunningShoes(playerData) == TRUE) {
-                movementAction = MOVEMENT_ACTION_RUN_NORTH;
-                speed = PLAYER_ACTION_SPEED_FAST;
-            }
+            movementAction = MOVEMENT_ACTION_RUN_NORTH;
+            speed = PLAYER_ACTION_SPEED_FAST;
 
             movementAction = MapObject_GetDeepSnowMovementAction(mapObj, MapObject_GetCurrTileBehavior(mapObj), movementAction);
 
@@ -1117,12 +1113,8 @@ static void PlayerAvatar_SetMovement_DistortionFloor(PlayerAvatar *playerAvatar,
         } else {
             movementAction = MOVEMENT_ACTION_WALK_NORMAL_NORTH;
             speed = PLAYER_ACTION_SPEED_NORMAL;
-            PlayerData *player = PlayerAvatar_PlayerData(playerAvatar);
-
-            if (PlayerData_HasRunningShoes(player) == TRUE) {
-                movementAction = MOVEMENT_ACTION_RUN_NORTH;
-                speed = PLAYER_ACTION_SPEED_FAST;
-            }
+            movementAction = MOVEMENT_ACTION_RUN_NORTH;
+            speed = PLAYER_ACTION_SPEED_FAST;
 
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
             PlayerAvatar_StartStep(playerAvatar);
@@ -1164,12 +1156,8 @@ static void PlayerAvatar_UpdateMovement_NormalDistortion(PlayerAvatar *playerAva
         } else {
             actionSpeed = PLAYER_ACTION_SPEED_NORMAL;
             movementAction = walkActionTable[dir];
-            PlayerData *playerData = PlayerAvatar_PlayerData(playerAvatar);
-
-            if (PlayerData_HasRunningShoes(playerData) == TRUE) {
-                actionSpeed = PLAYER_ACTION_SPEED_FAST;
-                movementAction = runActionTable[dir];
-            }
+            actionSpeed = PLAYER_ACTION_SPEED_FAST;
+            movementAction = runActionTable[dir];
 
             PlayerAvatar_IncrementStepsRecord(playerAvatar);
         }
