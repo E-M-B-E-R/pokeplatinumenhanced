@@ -42,7 +42,7 @@ BOOL ScrCmd_GetGameCornerPrizeData(ScriptContext *ctx)
     };
 
     *item = sGameCornerPrizeData[index].item;
-    *price = sGameCornerPrizeData[index].price;
+    *price = sGameCornerPrizeData[index].price / 4;
 
     return FALSE;
 }
