@@ -10925,12 +10925,11 @@ static int BattleScript_CalcCatchShakes(BattleSystem *battleSys, BattleContext *
         return BALL_3_SHAKES_SUCCESS;
     }
 
-    u32 speciesMod;
+    // Uniform catch rate for every species: 192 gives a modified rate of 64/255 (~25%)
+    // for a Poke Ball against a full-HP target.
+    u32 speciesMod = 192;
     if (battleCtx->msgItemTemp == ITEM_SAFARI_BALL) {
-        speciesMod = SpeciesData_GetSpeciesValue(battleCtx->battleMons[battleCtx->defender].species, SPECIES_DATA_CATCH_RATE);
         speciesMod = speciesMod * sSafariCatchRate[battleCtx->safariCatchStage].numerator / sSafariCatchRate[battleCtx->safariCatchStage].denominator;
-    } else {
-        speciesMod = SpeciesData_GetSpeciesValue(battleCtx->battleMons[battleCtx->defender].species, SPECIES_DATA_CATCH_RATE);
     }
 
     u32 ballMod = 10;
