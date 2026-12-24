@@ -1849,6 +1849,11 @@ static void PlayerAvatar_SetMovement(PlayerAvatar *playerAvatar, MapObject *mapO
 {
     PlayerAvatar_SetMovementActionAndSpeed(playerAvatar, movementAction, speed);
     LocalMapObj_SetAnimationCode(mapObj, movementAction);
+
+    // run steps leave the moving animation state set, so clear it once the player is idle
+    if (speed == PLAYER_ACTION_SPEED_NOT_MOVING) {
+        sub_02062A0C(mapObj, MAP_OBJ_UNK_A0_00);
+    }
 }
 
 /**
