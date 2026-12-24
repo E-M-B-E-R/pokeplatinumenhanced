@@ -7,7 +7,14 @@ _000:
     Wait 
     StartCatchMonTask CAPTURE_NORMAL
     WaitCatchMonTask 
-    UpdateVarFromVar OPCODE_GET, BTLVAR_RESULT_MASK, BTLVAR_SCRIPT_TEMP
+    CompareVarToValue OPCODE_NEQ, BTLVAR_SCRIPT_TEMP, 1, _resume
+    UpdateVarFromVar OPCODE_SET, BTLVAR_FAINTED_MON, BTLVAR_DEFENDER
+    Call BATTLE_SUBSCRIPT_GRANT_EXP
+    StartCatchMonTask CAPTURE_RESUME
+    WaitCatchMonTask 
+
+_resume:
+    UpdateVarFromVar OPCODE_SET, BTLVAR_SCRIPT_TEMP, BTLVAR_RESULT_MASK
     UpdateVar OPCODE_BITWISE_AND, BTLVAR_SCRIPT_TEMP, 255
     CompareVarToValue OPCODE_NEQ, BTLVAR_SCRIPT_TEMP, 4, _029
     TryRestoreStatusOnSwitch BTLSCR_PLAYER, _029

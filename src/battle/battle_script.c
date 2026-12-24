@@ -2567,6 +2567,45 @@ static BOOL BtlCmd_GoToIfAnySwitches(BattleSystem *battleSys, BattleContext *bat
  * @param battleCtx
  * @return FALSE
  */
+enum CatchMonTaskState {
+    SEQ_CATCH_MON_START = 0,
+    SEQ_CATCH_MON_CHECK_BATTLE_TYPE,
+    SEQ_CATCH_MON_CALC_SHAKES,
+    SEQ_CATCH_MON_WAIT_BALL_LAND,
+    SEQ_CATCH_MON_WAIT_BALL_OPEN,
+    SEQ_CATCH_MON_DO_SHAKES,
+    SEQ_CATCH_MON_DECREMENT_REMAINING_SHAKES,
+    SEQ_CATCH_MON_WAIT_SHAKES_FINISH,
+    SEQ_CATCH_MON_PRINT_POKEMON_WAS_CAUGHT,
+    SEQ_CATCH_MON_WAIT_PRINT_POKEMON_WAS_CAUGHT,
+    SEQ_CATCH_MON_SET_CAUGHT_SPECIES,
+    SEQ_CATCH_MON_FADE_FOR_POKEDEX,
+    SEQ_CATCH_MON_SET_POKEDEX_DATA,
+    SEQ_CATCH_MON_START_FADE_TO_BLACK_FOR_ASK_NICKNAME,
+    SEQ_CATCH_MON_MOVE_FOR_ASK_NICKNAME,
+    SEQ_CATCH_MON_CLOSE_POKEDEX,
+    SEQ_CATCH_MON_SKIP_POKEDEX,
+    SEQ_CATCH_MON_WAIT_FADE_FOR_ASK_NICKNAME,
+    SEQ_CATCH_MON_PRINT_YES_NO_GIVE_NICKNAME,
+    SEQ_CATCH_MON_PROCESS_INPUT_GIVE_NICKNAME,
+    SEQ_CATCH_MON_START_NAMING_SCREEN,
+    SEQ_CATCH_MON_FREE_NAMING_SCREEN,
+    SEQ_CATCH_MON_DIDNT_GIVE_NICKNAME,
+    SEQ_CATCH_MON_GAVE_NICKNAME,
+    SEQ_CATCH_MON_WAIT_PRINT_TRANSFERRED_TO_BOX,
+    SEQ_CATCH_MON_PRINT_TRAINER_BLOCKED_BALL,
+    SEQ_CATCH_MON_PRINT_DONT_BE_A_THIEF,
+    SEQ_CATCH_MON_DONE_TRAINER_BLOCKED_BALL,
+    SEQ_CATCH_MON_POKEMON_BREAK_FREE,
+    SEQ_CATCH_MON_WAIT_SHOW_POKEMON,
+    SEQ_CATCH_MON_PRINT_POKEMON_BROKE_FREE,
+    SEQ_CATCH_MON_DONE_POKEMON_BROKE_FREE,
+    SEQ_CATCH_MON_DONE,
+};
+
+// Holds the ball sprite while the script grants experience between the capture shakes and the "Gotcha!" message.
+static BallRotation *sPausedCatchBallRotation;
+
 static BOOL BtlCmd_StartCatchMonTask(BattleSystem *battleSys, BattleContext *battleCtx)
 {
     BattleScript_Iter(battleCtx, 1);
@@ -2578,6 +2617,14 @@ static BOOL BtlCmd_StartCatchMonTask(BattleSystem *battleSys, BattleContext *bat
     battleCtx->taskData->seqNum = 0;
     battleCtx->taskData->flag = safariCapture;
     battleCtx->taskData->ball = battleCtx->msgItemTemp;
+
+    if (safariCapture == CAPTURE_RESUME) {
+        battleCtx->taskData->seqNum = SEQ_CATCH_MON_PRINT_POKEMON_WAS_CAUGHT;
+        battleCtx->taskData->ballRotation = sPausedCatchBallRotation;
+        sPausedCatchBallRotation = NULL;
+    } else {
+        battleCtx->scriptTemp = 0;
+    }
 
     SysTask_Start(BattleScript_CatchMonTask, battleCtx->taskData, 0);
 
@@ -10310,42 +10357,6 @@ static void BattleScript_CalcEffortValues(Party *party, int slot, int species, i
     SpeciesData_Free(personal);
 }
 
-enum CatchMonTaskState {
-    SEQ_CATCH_MON_START = 0,
-    SEQ_CATCH_MON_CHECK_BATTLE_TYPE,
-    SEQ_CATCH_MON_CALC_SHAKES,
-    SEQ_CATCH_MON_WAIT_BALL_LAND,
-    SEQ_CATCH_MON_WAIT_BALL_OPEN,
-    SEQ_CATCH_MON_DO_SHAKES,
-    SEQ_CATCH_MON_DECREMENT_REMAINING_SHAKES,
-    SEQ_CATCH_MON_WAIT_SHAKES_FINISH,
-    SEQ_CATCH_MON_PRINT_POKEMON_WAS_CAUGHT,
-    SEQ_CATCH_MON_WAIT_PRINT_POKEMON_WAS_CAUGHT,
-    SEQ_CATCH_MON_SET_CAUGHT_SPECIES,
-    SEQ_CATCH_MON_FADE_FOR_POKEDEX,
-    SEQ_CATCH_MON_SET_POKEDEX_DATA,
-    SEQ_CATCH_MON_START_FADE_TO_BLACK_FOR_ASK_NICKNAME,
-    SEQ_CATCH_MON_MOVE_FOR_ASK_NICKNAME,
-    SEQ_CATCH_MON_CLOSE_POKEDEX,
-    SEQ_CATCH_MON_SKIP_POKEDEX,
-    SEQ_CATCH_MON_WAIT_FADE_FOR_ASK_NICKNAME,
-    SEQ_CATCH_MON_PRINT_YES_NO_GIVE_NICKNAME,
-    SEQ_CATCH_MON_PROCESS_INPUT_GIVE_NICKNAME,
-    SEQ_CATCH_MON_START_NAMING_SCREEN,
-    SEQ_CATCH_MON_FREE_NAMING_SCREEN,
-    SEQ_CATCH_MON_DIDNT_GIVE_NICKNAME,
-    SEQ_CATCH_MON_GAVE_NICKNAME,
-    SEQ_CATCH_MON_WAIT_PRINT_TRANSFERRED_TO_BOX,
-    SEQ_CATCH_MON_PRINT_TRAINER_BLOCKED_BALL,
-    SEQ_CATCH_MON_PRINT_DONT_BE_A_THIEF,
-    SEQ_CATCH_MON_DONE_TRAINER_BLOCKED_BALL,
-    SEQ_CATCH_MON_POKEMON_BREAK_FREE,
-    SEQ_CATCH_MON_WAIT_SHOW_POKEMON,
-    SEQ_CATCH_MON_PRINT_POKEMON_BROKE_FREE,
-    SEQ_CATCH_MON_DONE_POKEMON_BROKE_FREE,
-    SEQ_CATCH_MON_DONE,
-};
-
 enum CatchMonTaskDataIndex {
     CATCH_MON_MSG_INDEX = 0,
     CATCH_MON_DELAY,
@@ -10488,6 +10499,16 @@ static void BattleScript_CatchMonTask(SysTask *task, void *inData)
     case SEQ_CATCH_MON_PRINT_POKEMON_WAS_CAUGHT:
         if (ov12_022368D0(data->ballRotation, 6) == FALSE) {
             BattleMessage msg;
+
+            if (data->flag == CAPTURE_NORMAL) {
+                // Hand control back to the script so it can grant experience, then resume here
+                sPausedCatchBallRotation = data->ballRotation;
+                data->battleCtx->scriptTemp = 1;
+                data->battleCtx->taskData = NULL;
+                Heap_Free(inData);
+                SysTask_Done(task);
+                break;
+            }
 
             msg.id = BattleStrings_Text_GotchaPokemonWasCaught;
             msg.tags = TAG_NICKNAME | 0x80;

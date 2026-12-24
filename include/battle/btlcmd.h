@@ -27,6 +27,7 @@
 
 #define CAPTURE_NORMAL 0
 #define CAPTURE_SAFARI 1
+#define CAPTURE_RESUME 2
 
 #define YES_NO_BASIC           0
 #define YES_NO_FORGET_MOVE     1
