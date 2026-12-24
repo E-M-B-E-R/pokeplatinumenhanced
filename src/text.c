@@ -195,7 +195,7 @@ u8 Text_AddPrinter(const TextPrinterTemplate *template, u32 renderDelay, TextPri
     Text_ZeroPrinterIconGfx(printer);
 
     if (renderDelay != TEXT_SPEED_NO_TRANSFER && renderDelay != TEXT_SPEED_INSTANT) {
-        printer->textSpeedBottom--;
+        printer->textSpeedBottom = 0;
         printer->textSpeedTop = 1;
         printer->id = Text_CreatePrinterTask(SysTask_RunTextPrinter, printer, 1);
         return printer->id;
@@ -237,7 +237,20 @@ static void SysTask_RunTextPrinter(SysTask *task, void *data)
         printer->callbackParam = 0;
         Text_GenerateFontHalfRowLookupTable(printer->template.fgColor, printer->template.bgColor, printer->template.shadowColor);
 
-        switch (TextPrinter_Render(printer)) {
+        enum RenderResult result = TextPrinter_Render(printer);
+        BOOL printed = FALSE;
+
+        // draw every glyph up to the next wait, pause or end of string in a single frame
+        while (result == RENDER_PRINT) {
+            printed = TRUE;
+            result = TextPrinter_Render(printer);
+        }
+
+        if (printed) {
+            Window_CopyToVRAM(printer->template.window);
+        }
+
+        switch (result) {
         case RENDER_PRINT:
             Window_CopyToVRAM(printer->template.window);
             // fall-through
